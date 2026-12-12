@@ -903,6 +903,12 @@ window.VERBA_SAMPLES = [
       ],
       "proposals": [
         [
+          "At Kuafood, store managers enter closing figures in Feishu Base to check inventory the same day.",
+          [
+            "restaurant-1"
+          ]
+        ],
+        [
           "Propose a shared Feishu Base for prep quantities, takeaway orders and end-of-shift waste, with one owner per shift.",
           []
         ],
@@ -1040,6 +1046,12 @@ window.VERBA_SAMPLES = [
         ]
       ],
       "proposals": [
+        [
+          "夸父炸串的店长把日终数据录入飞书多维表格，当天就能盘点库存。",
+          [
+            "restaurant-1"
+          ]
+        ],
         [
           "建议用飞书多维表格统一记录备餐量、外卖订单与收档报损，每班指定一名负责人。",
           []
@@ -1183,6 +1195,12 @@ window.VERBA_SAMPLES = [
       ],
       "proposals": [
         [
+          "Labon uses Feishu Base to track the stage and follow-up history of each new sales opportunity.",
+          [
+            "sales-1"
+          ]
+        ],
+        [
           "Propose a Feishu Project workflow with an owner and required handoff checklist at each opportunity stage.",
           []
         ],
@@ -1320,6 +1338,12 @@ window.VERBA_SAMPLES = [
         ]
       ],
       "proposals": [
+        [
+          "兰邦用飞书多维表格管理销售，负责人可以查看新客户商机的阶段和跟进记录。",
+          [
+            "sales-1"
+          ]
+        ],
         [
           "建议用飞书项目配置商机流程，为每个阶段指定负责人和必要的交接清单。",
           []

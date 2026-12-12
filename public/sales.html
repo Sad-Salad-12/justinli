@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>飞书销售助手</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --blue: #1959ed;
+        --ink: #101e39;
+        --muted: #596983;
+        --border: #dfe6f0;
+        color: var(--ink);
+        font:
+          15px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+        background: #fff;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background: radial-gradient(ellipse 60% 440px at 50% 0, #e4efff 0%, #f6faff 70%, transparent);
+        display: flex;
+        flex-direction: column;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button,
+      textarea,
+      select {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: center;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          box-shadow 0.2s;
+      }
+      button:hover,
+      a {
+        color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+      }
+      svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      header div,
+      .row,
+      .tools,
+      .buttons,
+      summary {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .row,
+      summary {
+        justify-content: space-between;
+      }
+      header {
+        padding: 20px clamp(18px, 3.4vw, 68px);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      header div {
+        gap: 9px;
+        font-size: 17px;
+        font-weight: 620;
+        color: var(--ink);
+      }
+      header .logo {
+        width: 31px;
+        height: 31px;
+      }
+      header button {
+        padding: 7px 4px;
+      }
+      main {
+        width: min(742px, 92vw);
+        margin: 0 auto;
+        flex: 1;
+      }
+      .intro {
+        text-align: center;
+        margin: clamp(2px, 6vh, 90px) 0 30px;
+      }
+      .art {
+        width: min(350px, 90%);
+        height: auto;
+        overflow: visible;
+        display: block;
+        margin: 0 auto 12px;
+        stroke: none;
+      }
+      .art .path {
+        stroke-dasharray: 4 7;
+        animation: fly 16s linear infinite;
+      }
+      @keyframes fly {
+        to {
+          stroke-dashoffset: -176;
+        }
+      }
+      h1 {
+        font-size: clamp(25px, 3.2vw, 36px);
+        font-weight: 650;
+        letter-spacing: -0.025em;
+      }
+      .intro p {
+        margin: 7px 0 0;
+        color: var(--muted);
+      }
+      .modes {
+        display: flex;
+        gap: 9px;
+        justify-content: center;
+        margin-bottom: 18px;
+      }
+      .modes button {
+        font-weight: 500;
+        padding: 9px 17px;
+        border-radius: 12px;
+        color: #4c5a71;
+      }
+      .modes button:hover {
+        background: #f4f7fc;
+      }
+      .modes button[aria-pressed="true"] {
+        color: var(--blue);
+        background: #e6efff;
+      }
+      form {
+        background: white;
+        border: 1px solid #cddaf1;
+        border-radius: 22px;
+        box-shadow:
+          0 12px 36px #2158bd10,
+          0 3px 10px #2158bd06;
+        padding: 19px;
+        transition:
+          box-shadow 0.25s,
+          border 0.25s;
+      }
+      form:focus-within {
+        border-color: #709fff;
+        box-shadow:
+          0 12px 35px #2168dc15,
+          0 0 0 3px #2460ea0b;
+      }
+      textarea {
+        width: 100%;
+        display: block;
+        resize: vertical;
+        outline: none;
+        min-height: 95px;
+        line-height: 1.75;
+        font-size: 16px;
+        padding: 0 3px;
+        margin-bottom: 15px;
+      }
+      textarea::placeholder {
+        color: #77859f;
+      }
+      .tools,
+      .buttons {
+        gap: 12px;
+      }
+      .tools {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      select {
+        appearance: none;
+        min-height: 38px;
+        background: transparent;
+        padding: 6px 26px 6px 12px;
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      .industry {
+        position: relative;
+        background: #f2f6fb;
+        border-radius: 10px;
+        max-width: 168px;
+      }
+      .industry svg {
+        position: absolute;
+        right: 9px;
+        top: 11px;
+        pointer-events: none;
+        width: 14px;
+        height: 14px;
+      }
+      #settings {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+      }
+      #settings:hover,
+      #settings[aria-expanded="true"] {
+        background: #edf4ff;
+        color: var(--blue);
+      }
+      .primary {
+        color: white;
+        background: var(--blue);
+        border-radius: 12px;
+        min-height: 43px;
+        padding: 9px 18px;
+        gap: 13px;
+        font-size: 15px;
+        font-weight: 550;
+      }
+      .primary:hover {
+        background: #0c47cd;
+        color: #fff;
+        box-shadow: 0 4px 12px #1259f028;
+      }
+      #options {
+        display: flex;
+        gap: 24px;
+        border-top: 1px solid var(--border);
+        margin-top: 17px;
+        padding: 16px 4px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #options label {
+        flex: 1;
+      }
+      output {
+        float: right;
+        font-weight: 550;
+        color: var(--blue);
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--blue);
+        display: block;
+        margin: 7px 0;
+      }
+      #samples {
+        margin: 32px 12px 0;
+      }
+      h2 {
+        font-size: 15px;
+        font-weight: 550;
+      }
+      #samples h2 {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      #samples button {
+        display: flex;
+        text-align: left;
+        width: 100%;
+        justify-content: space-between;
+        padding: 15px 0;
+        font-size: 15px;
+        color: #374862;
+        gap: 14px;
+      }
+      #samples button + button {
+        border-top: 1px solid #ecf0f6;
+      }
+      #samples button:hover {
+        color: var(--blue);
+      }
+      #samples svg {
+        color: #8091af;
+      }
+      footer {
+        color: #748099;
+        text-align: center;
+        font-size: 12px;
+        margin: 40px 14px 0;
+        padding-bottom: 22px;
+      }
+      dialog {
+        border: 0;
+        border-radius: 20px;
+        max-width: min(440px, 90vw);
+        padding: 26px;
+        color: inherit;
+        box-shadow: 0 30px 70px #052b621f;
+      }
+      dialog::backdrop {
+        background: #0c204853;
+        backdrop-filter: blur(4px);
+      }
+      dialog h2 {
+        font-size: 20px;
+      }
+      dialog p {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 16px 0;
+      }
+      dialog button {
+        float: right;
+      }
+      #note {
+        font: inherit;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        width: 100%;
+        margin: 8px 0 14px;
+      }
+      #result {
+        margin: 32px 4px 0;
+      }
+      #result h2 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 19px;
+      }
+      #result h2 svg {
+        color: var(--blue);
+      }
+      #answer {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.9;
+        font-size: 16px;
+        margin: 18px 0;
+      }
+      #sources {
+        border-block: 1px solid var(--border);
+        padding: 14px 0;
+        margin-top: 20px;
+      }
+      #sources a {
+        display: block;
+        margin: 14px 0 2px;
+        text-decoration: none;
+      }
+      #sources a:hover {
+        text-decoration: underline;
+      }
+      #sources small {
+        color: var(--muted);
+      }
+      #feedback {
+        margin: 16px 0;
+        gap: 20px;
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #feedback button {
+        padding: 6px;
+      }
+      #status {
+        margin-top: 17px;
+        color: var(--blue);
+      }
+      #status:empty {
+        display: none;
+      }
+      .busy #status:before {
+        content: "";
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        margin: 0 8px -2px 0;
+        border: 2px solid #bfd4ff;
+        border-top-color: var(--blue);
+        border-radius: 50%;
+        animation: turn 1s linear infinite;
+      }
+      @keyframes turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .started .intro {
+        display: none;
+      }
+      .started .modes {
+        margin-top: 12px;
+      }
+      .started textarea {
+        min-height: 74px;
+      }
+      #reset {
+        color: var(--blue);
+      }
+      @media (max-height: 810px) {
+        .intro {
+          margin: 0 0 21px;
+        }
+        .art {
+          width: 256px;
+          margin-bottom: 7px;
+        }
+        #samples {
+          margin-top: 26px;
+        }
+        footer {
+          margin-top: 24px;
+        }
+      }
+      @media (max-width: 540px) {
+        header {
+          padding: 14px 16px;
+          font-size: 13px;
+        }
+        header div {
+          font-size: 16px;
+          gap: 6px;
+        }
+        header .logo {
+          width: 26px;
+          height: 26px;
+        }
+        .intro {
+          margin: 24px 0;
+        }
+        .art {
+          width: 255px;
+        }
+        h1 {
+          font-size: clamp(22px, 6.5vw, 28px);
+        }
+        .intro p {
+          font-size: 13px;
+          text-wrap: balance;
+        }
+        .modes {
+          justify-content: space-between;
+          gap: 2px;
+          margin-bottom: 13px;
+        }
+        .modes button {
+          font-size: 14px;
+          padding: 9px 10px;
+          gap: 5px;
+        }
+        .modes svg {
+          width: 16px;
+          height: 16px;
+        }
+        form {
+          padding: 15px;
+          border-radius: 17px;
+        }
+        .primary {
+          padding: 8px 13px;
+          gap: 6px;
+          font-size: 14px;
+        }
+        .tools {
+          gap: 3px;
+          font-size: 13px;
+        }
+        .industry {
+          max-width: 120px;
+        }
+        #samples {
+          margin: 26px 6px 0;
+        }
+        #samples button {
+          font-size: 14px;
+        }
+        #options {
+          gap: 15px;
+          font-size: 13px;
+        }
+        #reset span {
+          display: none;
+        }
+        #feedback {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 365px) {
+        .modes button {
+          font-size: 13px;
+          padding: 9px 6px;
+        }
+        .industry {
+          max-width: 100px;
+        }
+        header div {
+          font-size: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .embedded header {
+        padding-right: 66px;
+      }
+      @media (max-width: 360px) {
+        .embedded header {
+          padding-left: 10px;
+          padding-right: 54px;
+        }
+        .embedded #help svg {
+          display: none;
+        }
+      }
+      details summary:after {
+        content: "＋";
+      }
+      details[open] summary:after {
+        content: "－";
+      }
+      #copy:disabled {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg class="logo" viewBox="0 0 40 40" stroke="none" style="stroke: none" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#1959ed" />
+          <path d="M5 17 34 7 16 23Z" fill="#fff" />
+          <path d="M16 23 34 7 17 31Z" fill="#91bdff" />
+          <path d="M18 24 34 7 28 33Z" fill="#fff" /></svg
+        >飞书销售助手
+      </div>
+      <button id="help">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01" /></svg
+        >使用说明
+      </button>
+      <button id="reset" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>新任务
+      </button>
+    </header>
+    <main>
+      <div class="intro">
+        <svg class="art" viewBox="0 0 360 94" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2=".86" y2=".6">
+              <stop stop-color="#8bdfff" />
+              <stop offset="1" stop-color="#4289ff" />
+            </linearGradient>
+            <linearGradient id="wing" x1="1" x2=".25" y2="1">
+              <stop stop-color="#66cfff" />
+              <stop offset="1" stop-color="#1544e8" />
+            </linearGradient>
+          </defs>
+          <path
+            class="path"
+            d="M1 71C50 94 130 89 123 58C115 27 56 74 116 76Q145 76 171 57"
+            stroke="#9cbdf8"
+            fill="none"
+            stroke-width="1.4"
+          />
+          <path d="M135 39 224 8 172 55Z" fill="url(#sky)" />
+          <path d="M172 55 224 8 177 84Z" fill="#1940be" />
+          <path d="M177 84 183 59 224 8Z" fill="#a4ceff" />
+          <path d="M183 59 224 8 211 80Z" fill="url(#wing)" />
+          <path d="M255 37Q255 46 263 46Q255 46 255 55Q255 46 247 46Q255 46 255 37" fill="#628efd" />
+          <circle cx="121" cy="16" r="3" fill="#a1cbff" />
+          <circle cx="281" cy="23" r="2.4" fill="#94bbff" />
+        </svg>
+        <h1>这次，想和客户聊什么？</h1>
+        <p>从 784 篇飞书案例与方案中，找到沟通的切入点。</p>
+      </div>
+      <div class="modes" role="group" aria-label="任务类型">
+        <button aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1Z M12 6v14" /></svg>找案例
+        </button>
+        <button aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="m15 5 4 4M4 20l5-1L21 7a1 1 0 0 0 0-2l-2-2a1 1 0 0 0-2 0L5 15Z" /></svg
+          >写邀约
+        </button>
+        <button aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 13a7 7 0 0 1-7 6H9l-6 3 1.3-5A8.5 8.5 0 1 1 20 13Z M8 11h8m-8 3h4" /></svg
+          >回应异议
+        </button>
+      </div>
+      <form id="composer">
+        <textarea id="query" aria-label="客户背景和沟通目标" rows="3" required></textarea>
+        <div class="row">
+          <div class="tools">
+            <label class="industry"
+              ><select id="industry" aria-label="行业筛选"></select
+              ><svg viewBox="0 0 20 20"><path d="m5 7 5 5 5-5" /></svg
+            ></label>
+            <button
+              id="settings"
+              type="button"
+              aria-expanded="false"
+              aria-controls="options"
+              title="生成设置"
+              aria-label="生成设置"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+                <circle cx="9" cy="7" r="2.5" />
+                <circle cx="15" cy="17" r="2.5" />
+              </svg>
+            </button>
+          </div>
+          <button class="primary" type="submit" id="send">
+            <span>生成回答</span><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7" /></svg>
+          </button>
+          <button id="stop" type="button" hidden>停止接收</button>
+        </div>
+        <div id="options" hidden>
+          <label
+            >参考资料数 <output for="count">3</output
+            ><input type="range" id="count" min="2" max="5" step="1" value="3"
+          /></label>
+          <label
+            >生成温度 <output for="temp">0.4</output
+            ><input type="range" id="temp" min="0" max="1" step=".1" value=".4"
+          /></label>
+        </div>
+      </form>
+      <div id="status" role="status"></div>
+      <section id="samples">
+        <h2>试试这些场景</h2>
+        <div></div>
+      </section>
+      <section id="result" hidden>
+        <div class="row">
+          <h2>
+            <svg viewBox="0 0 24 24">
+              <path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4Z M19 2v6m-3-3h6" /></svg
+            ><span>回答</span>
+          </h2>
+          <button id="copy">
+            <svg viewBox="0 0 24 24">
+              <rect x="8" y="8" width="13" height="13" rx="3" />
+              <path d="M15 5V3H3v12h2" /></svg
+            ><span>复制</span>
+          </button>
+        </div>
+        <div id="answer"></div>
+        <details id="sources">
+          <summary></summary>
+          <div></div>
+        </details>
+        <div id="feedback">
+          <span>这条回答有帮助吗？</span><button data-rate="up">有帮助</button
+          ><button data-rate="down">需改进</button>
+        </div>
+      </section>
+    </main>
+    <footer>个人作品集演示 · 资料来自飞书官网，使用前请核对原文</footer>
+    <dialog id="guide">
+      <h2>怎么使用销售助手？</h2>
+      <p>
+        选择一个任务，说说客户的行业、遇到的具体问题，以及你希望达成的目标。也可以点击示例，修改后再生成。
+      </p>
+      <p>点击输入框下方的设置图标，可调整资料数量和生成温度。生成后展开参考资料，即可核对原文。</p>
+      <p>首次连接可能需要约一分钟。请勿输入敏感客户信息。按 ⌘ / Ctrl + Enter 可快速生成。</p>
+      <button class="primary">知道了</button>
+    </dialog>
+    <dialog id="rating">
+      <h2>评价这条回答</h2>
+      <p>提交反馈会保存本次问题、回答、资料编号、评价和建议。</p>
+      <input id="note" placeholder="改进建议（选填）" aria-label="改进建议" />
+      <div class="buttons">
+        <button id="cancel">取消</button><button id="submitRating" class="primary">提交反馈</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      if (window.self !== window.top) document.body.classList.add("embedded");
+      const $ = (s) => document.querySelector(s);
+      const endpoint = location.hostname.endsWith(".modal.run")
+        ? location.origin
+        : "https://sad-salad-12--feishu-sales-agent-ui.us-east.modal.run";
+      const tasks = [
+        [
+          "案例检索与售前方案准备",
+          "介绍客户的行业、业务难点，以及你想找的案例…",
+          "案例与建议",
+          ["制造业", "制造企业的供应商异常靠表格跟进，拜访时可以参考哪些同行案例？"],
+          ["医疗健康", "医疗器械企业出海，怎样让销售和技术团队更快完成选型报价？"],
+        ],
+        [
+          "个性化客户触达文案生成",
+          "告诉我客户是谁、希望通过什么渠道邀约，以及这次沟通的目的…",
+          "邀约文案",
+          ["零售", "给连锁零售运营总监写一条微信，约他聊聊门店巡检标准如何落地。"],
+          ["教育", "给培训机构的教务负责人写一封简短邮件，邀请她交流多校区排课协作。"],
+        ],
+        [
+          "客户异议应对话术",
+          "写下客户的原话或顾虑，我来帮你梳理回应思路…",
+          "回应建议",
+          ["消费", "客户已经在用 ERP 和企微，担心增加飞书后工具太多，怎么回应？"],
+          ["制造业", "工厂负责人担心一线员工学习新系统耗时，怎么建议他先做小范围试点？"],
+        ],
+      ];
+      const industries =
+        "全部行业 互联网 企业服务 伙伴服务案例 农牧业 制造业 医疗健康 央国企 房地产 教育 文娱传媒 智能出行 服务业 消费 消费电子 消费电子与半导体 游戏 物流运输 电商 能源 迁移方案 通用 金融 集成方案 零售 项目方案 餐饮".split(
+          " ",
+        );
+      const query = $("#query"),
+        industry = $("#industry"),
+        modes = [...document.querySelectorAll(".modes button")];
+      industries.forEach((s) => industry.add(new Option(s, s)));
+      let mode = 0,
+        request,
+        last,
+        rating,
+        sample = "",
+        updatedAt = 0;
+      function choose(i) {
+        if (request) return;
+        if (sample && query.value === sample && mode !== i) {
+          query.value = "";
+          industry.selectedIndex = 0;
+        }
+        if (i !== mode) sample = "";
+        mode = i;
+        modes.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+        query.placeholder = tasks[i][1];
+        const list = $("#samples div");
+        list.replaceChildren();
+        for (const [group, prompt] of tasks[i].slice(3)) {
+          const b = document.createElement("button");
+          b.textContent = prompt;
+          b.insertAdjacentHTML(
+            "beforeend",
+            '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 18 6 6m0 11V6h11"/></svg>',
+          );
+          b.onclick = () => {
+            query.value = sample = prompt;
+            industry.value = group;
+            query.focus();
+            query.setSelectionRange(prompt.length, prompt.length);
+          };
+          list.append(b);
+        }
+      }
+      modes.forEach((b, i) => (b.onclick = () => choose(i)));
+      choose(0);
+      $("#settings").onclick = () => {
+        $("#options").hidden = !$("#options").hidden;
+        $("#settings").setAttribute("aria-expanded", !$("#options").hidden);
+      };
+      for (const input of document.querySelectorAll("input[type=range]"))
+        input.oninput = () => (input.previousElementSibling.value = input.value);
+      $("#help").onclick = () => $("#guide").showModal();
+      $("#guide button").onclick = () => $("#guide").close();
+      query.onkeydown = (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          if (!request) $("#composer").requestSubmit();
+        }
+      };
+      $("#copy").onclick = async () => {
+        const label = $("#copy span");
+        try {
+          await navigator.clipboard.writeText($("#answer").innerText);
+          label.textContent = "已复制";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents($("#answer"));
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+          label.textContent = "已选中，请复制";
+        }
+        setTimeout(() => (label.textContent = "复制"), 1800);
+      };
+      function reset() {
+        request?.abort();
+        last = null;
+        document.body.classList.remove("started");
+        $("#result").hidden = $("#reset").hidden = true;
+        $("#help").hidden = $("#samples").hidden = false;
+        $("#status").textContent = "";
+        $("#composer").reset();
+        $("#send span").textContent = "生成回答";
+        $("#options").hidden = true;
+        $("#settings").setAttribute("aria-expanded", "false");
+        for (const input of document.querySelectorAll("input[type=range]")) input.oninput();
+        choose(0);
+        query.focus();
+      }
+      $("#reset").onclick = reset;
+      $("#stop").onclick = () => request?.abort();
+      function status(s) {
+        $("#status").textContent = s;
+      }
+      function renderSources(md) {
+        const container = $("#sources div");
+        container.replaceChildren();
+        const parts = md
+          .trim()
+          .split(/\n\s*\n/)
+          .filter(Boolean);
+        $("#sources summary").textContent = "参考资料（" + parts.length + "）";
+        $("#sources").hidden = !parts.length;
+        for (const part of parts) {
+          const [heading, ...meta] = part.split("\n");
+          const link = part.match(/\[原文链接\]\((https?:\/\/[^\s)]+)\)/);
+          const el = document.createElement(link ? "a" : "p");
+          el.textContent = heading.replaceAll("**", "").trim();
+          if (link) {
+            el.href = link[1];
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+            el.textContent += " ↗";
+          }
+          const info = document.createElement("small");
+          info.textContent = meta
+            .join(" ")
+            .replace(/\s*\|\s*\[原文链接\].*$/, "")
+            .replaceAll("`", "");
+          container.append(el, info);
+        }
+      }
+      function renderAnswer(value) {
+        const frag = document.createDocumentFragment();
+        for (const section of value.split(/(\*\*[^*\n]+\*\*|\[资料\d+\])/g)) {
+          if (section.startsWith("**") && section.endsWith("**")) {
+            const bold = document.createElement("strong");
+            bold.textContent = section.slice(2, -2);
+            frag.append(bold);
+          } else if (/^\[资料\d+\]$/.test(section)) {
+            const ref = document.createElement("button");
+            ref.style.color = "var(--blue)";
+            ref.textContent = section;
+            ref.onclick = () => {
+              $("#sources").open = true;
+              $("#sources").scrollIntoView({ block: "nearest" });
+            };
+            frag.append(ref);
+          } else frag.append(section);
+        }
+        $("#answer").replaceChildren(frag);
+      }
+      // The first request's event ID also identifies its Gradio state for feedback.
+      async function stream(name, data, signal, update, session) {
+        const base = endpoint + "/gradio_api/call/" + name;
+        const res = await fetch(base, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data, session_hash: session }),
+          signal,
+        });
+        if (!res.ok) throw Error("request");
+        const { event_id } = await res.json();
+        if (!event_id) throw Error("connect");
+        const response = await fetch(base + "/" + (session || event_id), { signal });
+        if (!response.ok || !response.body) throw Error("stream");
+        const reader = response.body.getReader(),
+          decoder = new TextDecoder();
+        let buffer = "";
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) throw Error("disconnected");
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split(/\r?\n\r?\n/);
+            buffer = events.pop();
+            for (const item of events) {
+              const type = item.match(/^event: *(\w+)/m)?.[1];
+              if (!type || type === "heartbeat") continue;
+              if (type === "error") throw Error("stream");
+              const payload = JSON.parse(item.match(/^data: *(.*)$/m)?.[1] || "null");
+              if (!Array.isArray(payload)) throw Error("missing");
+              update(payload, type);
+              if (type === "complete") return event_id;
+            }
+          }
+        } finally {
+          reader.cancel().catch(() => {});
+        }
+      }
+      function busy(active) {
+        document.body.classList.toggle("busy", active);
+        $("#send").hidden = active;
+        $("#stop").hidden = !active;
+        $("#reset").disabled = active;
+        for (const el of [...modes, industry, query, $("#count"), $("#temp")]) el.disabled = active;
+      }
+      $("#composer").onsubmit = async (e) => {
+        e.preventDefault();
+        if (request) return;
+        if (!query.value.trim()) {
+          query.focus();
+          status("请先写下客户需求。");
+          return;
+        }
+        const task = tasks[mode];
+        const input = [
+          task[0],
+          industry.value,
+          query.value.trim(),
+          Number($("#count").value),
+          Number($("#temp").value),
+        ];
+        request = new AbortController();
+        const timeout = setTimeout(() => request?.abort("timeout"), 180000);
+        last = null;
+        document.body.classList.add("started");
+        $("#help").hidden =
+          $("#samples").hidden =
+          $("#feedback").hidden =
+          $("#result").hidden =
+          $("#sources").hidden =
+            true;
+        $("#reset").hidden = false;
+        $("#sources").open = false;
+        $("#answer").textContent = "";
+        $("#result h2 span").textContent = task[2];
+        $("#note").value = "";
+        $("#copy span").textContent = "复制";
+        $("#copy").disabled = true;
+        if (!$("#options").hidden) $("#settings").click();
+        busy(true);
+        status("正在连接销售助手，首次启动可能需要约一分钟…");
+        let answer = "",
+          references = "",
+          generated = false;
+        try {
+          const id = await stream("run_sales_agent_stream", input, request.signal, ([reply, md], kind) => {
+            if (md && md !== references) {
+              references = md;
+              renderSources(md);
+              $("#result").hidden = false;
+              status("已找到资料，正在生成回答…");
+            }
+            if (reply && !reply.startsWith("正在根据参考资料") && !reply.startsWith("正在检索")) {
+              if (reply.startsWith("生成时发生错误") || reply.startsWith("模型未返回")) throw Error("model");
+              generated = true;
+              $("#copy").disabled = false;
+              answer = reply;
+              $("#result").hidden = false;
+              if (kind === "complete" || Date.now() - updatedAt > 75) {
+                renderAnswer(reply);
+                updatedAt = Date.now();
+              }
+            }
+          });
+          if (!generated) throw Error("empty");
+          renderAnswer(answer);
+          last = { input, id, answer };
+          $("#feedback").hidden = false;
+          $("#feedback span").textContent = "这条回答有帮助吗？";
+          for (const b of document.querySelectorAll("[data-rate]")) b.hidden = false;
+          status("");
+        } catch (error) {
+          status(
+            request.signal.aborted && request.signal.reason !== "timeout"
+              ? "已停止接收，可以修改问题后重新生成。"
+              : "暂时无法完成生成，请稍后重试。你的问题已保留。",
+          );
+        } finally {
+          clearTimeout(timeout);
+          request = null;
+          busy(false);
+          $("#send span").textContent = "重新生成";
+        }
+      };
+      for (const b of document.querySelectorAll("[data-rate]"))
+        b.onclick = () => {
+          rating = b.dataset.rate;
+          $("#rating h2").textContent = "评价 · " + b.textContent;
+          $("#rating").showModal();
+        };
+      $("#cancel").onclick = () => $("#rating").close();
+      $("#submitRating").onclick = async () => {
+        if (!last) return;
+        const rated = last;
+        $("#rating").close();
+        const buttons = document.querySelectorAll("[data-rate]");
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+          await stream(
+            rating === "up" ? "lambda" : "lambda_1",
+            [...rated.input.slice(0, 3), null, rated.answer, $("#note").value],
+            AbortSignal.timeout(60000),
+            () => {},
+            rated.id,
+          );
+          if (last === rated) {
+            $("#feedback span").textContent = "感谢反馈，已保存。";
+            buttons.forEach((b) => (b.hidden = true));
+          }
+        } catch {
+          if (last === rated) $("#feedback span").textContent = "保存失败，请重试。";
+        } finally {
+          buttons.forEach((b) => (b.disabled = false));
+        }
+      };
+    </script>
+  </body>
+</html>

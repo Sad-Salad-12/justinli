@@ -68,5 +68,25 @@ window.VERBA_EVIDENCE = [
     "page": 4,
     "quote": "在离线测试阶段，IT 人员完成工作流的搭建后，由运营人员录入标准问题列表，持续调试 Prompt 和补充知识，业务专家校验问答效果。",
     "translation": "During offline testing, operators maintain standard questions and improve prompts and knowledge; domain experts evaluate answers."
+  },
+  {
+    "id": "restaurant-1",
+    "case": "restaurant",
+    "title": "夸父炸串 · 门店库存盘点",
+    "title_en": "Kuafood · Daily inventory counts",
+    "file": "夸父炸串-用飞书做数字化餐饮生意，一年省下 4000万人力成本.pdf",
+    "page": 4,
+    "quote": "门店店长只需根据自己的日终结表将内容输入到飞书自动多维表格中，即可立即盘点当日库存",
+    "translation": "Store managers can check daily inventory as soon as they enter their closing figures in Feishu Base."
+  },
+  {
+    "id": "sales-1",
+    "case": "sales",
+    "title": "兰邦 · 商机跟进",
+    "title_en": "Labon · Sales pipeline",
+    "file": "兰邦-招好人，管好事，制造业流程实现数字化飞跃.pdf",
+    "page": 3,
+    "quote": "对于新客户，销售负责人可以清晰查看每个商机所处的阶段以及跟进记录",
+    "translation": "For new customers, sales leads can see each opportunity’s current stage and follow-up history."
   }
 ];

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Justin Li · 作品混剪</title>
+<style>
+body{margin:0;background:#02060f;overflow:hidden}
+video{width:100vw;height:100vh;height:100dvh;display:block;object-fit:contain}
+</style>
+</head>
+<body>
+<video muted autoplay loop playsinline controls></video>
+<script>
+ const lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh";
+ document.documentElement.lang=lang;
+ if(lang==="en") document.title="Justin Li · Project reel";
+ const v=document.querySelector("video");
+ v.muted=true;
+ v.poster="loop-"+lang+".jpg?v=8";
+ v.src="reel-"+lang+".mp4?v=8";
+ v.play().catch(()=>{v.controls=true});
+</script>
+</body>
+</html>

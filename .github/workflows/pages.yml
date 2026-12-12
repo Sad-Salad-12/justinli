@@ -38,6 +38,21 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /justinli
 
+      - name: Install and check the portfolio homepage
+        run: |
+          cp out/portfolio.html out/index.html
+          for asset in river.js site.js art.js brands/byte.js verba/app.js; do
+            node --check "out/$asset"
+          done
+          for asset in site.css studies.css river.css screen.html sales.html verba/index.html works/ad-performance-demo/index.html; do
+            test -s "out/$asset"
+          done
+          for lang in zh en; do
+            for asset in "panel-$lang.mp4" "reel-$lang.mp4" "loop-$lang.jpg" "internfinder/$lang.mp4"; do
+              test -s "out/$asset"
+            done
+          done
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

@@ -155,7 +155,7 @@ const gallery = (id, n) =>
     ? '<div class="pager"><button data-dir="-1">←</button><span aria-live="polite"></span><button data-dir="1">→</button></div>'
     : "") +
   "</div>";
-const demos = ["", "sales.html?v=10", "https://justin.zl5626.chatgpt.site/verba/index.html"];
+const demos = ["", "sales.html?v=11", "https://justin.zl5626.chatgpt.site/verba/index.html"];
 const chapterTimes = [
   [0, "开场", "Intro"],
   [12.48, "解析简历", "Résumé"],

@@ -746,7 +746,30 @@
           // A failed warm-up must never block typing or sending a real request.
         }
       }
-      void warmAssistant();
+      // One automatic warm-up per browser origin per five minutes, even across tabs.
+      // Only the timestamp is shared. Never schedule a retry or keep the GPU alive.
+      const warmKey = "justinli.sales.lastWarm";
+      const cooldown = 5 * 60 * 1000;
+      function warmOnce() {
+        if (document.visibilityState !== "visible" || document.wasDiscarded || request) return;
+        const now = Date.now();
+        try {
+          const elapsed = now - Number(localStorage.getItem(warmKey));
+          if (elapsed >= 0 && elapsed < cooldown) return;
+          localStorage.setItem(warmKey, String(now));
+        } catch {
+          // If the browser blocks storage, save the GPU for an explicit submission.
+          return;
+        }
+        void warmAssistant();
+      }
+      function onVisible() {
+        if (document.visibilityState !== "visible") return;
+        document.removeEventListener("visibilitychange", onVisible);
+        // Serialize the timestamp check, not the network request.
+        if (navigator.locks) navigator.locks.request(warmKey, warmOnce).catch(() => {});
+        else warmOnce();
+      }
 
       const tasks = [
         [
@@ -815,6 +838,8 @@
       }
       modes.forEach((b, i) => (b.onclick = () => choose(i)));
       choose(0);
+      if (document.visibilityState === "visible") onVisible();
+      else document.addEventListener("visibilitychange", onVisible);
       $("#settings").onclick = () => {
         $("#options").hidden = !$("#options").hidden;
         $("#settings").setAttribute("aria-expanded", !$("#options").hidden);

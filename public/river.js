@@ -109,8 +109,8 @@ function initRiver() {
   movie.muted = true;
   function source() {
     const time = movie.currentTime;
-    movie.poster = "loop-" + lang + ".jpg?v=8";
-    movie.src = "panel-" + lang + ".mp4?v=8";
+    movie.poster = "loop-" + lang + ".jpg?v=9";
+    movie.src = "panel-" + lang + ".mp4?v=9";
     if (time > 0) movie.currentTime = time;
     update();
     sync();
@@ -135,7 +135,7 @@ function initRiver() {
   };
   $("#watch").onclick = () => {
     movie.pause();
-    full.src = "reel-" + lang + ".mp4?v=8";
+    full.src = "reel-" + lang + ".mp4?v=9";
     full.muted = true;
     full.currentTime = movie.currentTime;
     reel.showModal();
@@ -147,7 +147,7 @@ function initRiver() {
   };
   reel.onclose = () => {
     full.pause();
-    movie.currentTime = full.currentTime;
+    if (full.readyState >= 1) movie.currentTime = full.currentTime;
     full.removeAttribute("src");
     full.load();
     sync();

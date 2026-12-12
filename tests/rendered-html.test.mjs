@@ -134,18 +134,27 @@ test("keeps bilingual content and hosted assets wired correctly", async () => {
   assert.match(nextConfig, /basePath/);
 });
 
-test("packages the MP4 demo and all eight report outputs without the GIF", async () => {
+test("packages both silent demos, their posters and all eight report outputs without the GIF", async () => {
   const mediaDirectory = new URL("../public/experience/ad-report/", import.meta.url);
-  const video = new URL("report-agent-demo.mp4", mediaDirectory);
-  const poster = new URL("report-agent-poster.jpg", mediaDirectory);
+  for (const suffix of ["", "-en"]) {
+    const video = await readFile(new URL(`report-agent-demo${suffix}.mp4`, mediaDirectory));
+    const poster = await readFile(new URL(`report-agent-poster${suffix}.jpg`, mediaDirectory));
+    assert.ok(video.length < 20_000_000);
+    assert.equal(video.toString("ascii", 4, 8), "ftyp");
+    const moov = video.indexOf("moov");
+    const mdat = video.indexOf("mdat");
+    assert.ok(moov > 0 && mdat > moov, "MP4 metadata must precede media for streaming");
+    const metadata = video.subarray(moov, mdat);
+    assert.ok(metadata.includes("vide") && metadata.includes("avc1"));
+    assert.ok(!metadata.includes("soun"), "demo must have no audio track");
+    assert.equal(mdat - 4 + video.readUInt32BE(mdat - 4), video.length, "incomplete MP4 payload");
+    assert.ok(poster.length < 200_000);
+    assert.equal(poster.readUInt16BE(0), 0xffd8);
+  }
   const slides = ["01", "02", "03", "04", "05", "06", "07", "08"].map(
     (number) => new URL(`slide-${number}.jpg`, mediaDirectory),
   );
 
-  const videoStats = await stat(video);
-  assert.ok(videoStats.size > 10_000_000);
-  assert.ok(videoStats.size < 20_000_000);
-  assert.ok((await stat(poster)).size < 200_000);
   for (const slide of slides) await access(slide);
 
   await assert.rejects(access(new URL("report-agent-demo.gif", mediaDirectory)));

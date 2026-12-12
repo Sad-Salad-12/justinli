@@ -127,8 +127,8 @@ if (study) {
   ];
   projects[7][2] = ["浏览器自动化 · 桌面智能体", "Browser automation · Desktop agent"];
   projects[0][1] = [
-    "输入一周的广告数据，系统按预设规则汇总指标，生成可编辑的 PowerPoint 周报。",
-    "The tool applies reporting rules to a week of ad data and produces an editable PowerPoint deck.",
+    "选中一周的投放数据文件夹，系统识别 8 类数据，核对花费、销售额和 ROAS，生成 8 页可编辑的 PowerPoint 周报。",
+    "Choose a folder of weekly ad exports. The tool checks spend, sales and ROAS across eight inputs and builds an editable eight-slide PowerPoint report.",
   ];
   projects[1][1] = [
     "从 26 个行业的 784 篇公开资料中检索案例，起草邀约或回应异议。每条建议都能回到原文核对。",
@@ -172,11 +172,7 @@ function content(i) {
 
   if (!i)
     return (
-      '<video controls playsinline preload="metadata" poster="' +
-      report +
-      'report-agent-poster.jpg" src="' +
-      report +
-      'report-agent-demo.mp4"></video><details><summary>' +
+      '<video id="reportDemo" muted controls playsinline preload="metadata"></video><details><summary>' +
       tr("查看 8 页周报", "View all 8 slides") +
       "</summary>" +
       gallery(0, 8) +
@@ -220,6 +216,7 @@ function content(i) {
 }
 // Covers echo the actual project inputs and outputs, without fabricated performance figures.
 function cover(i) {
+  if (i === 0 && study === "h") return '<img class="report-shot" alt="">';
   if (i === featured)
     return `<div class="finder-cover"><div class="if-logo" role="img" aria-label="InternFinder"></div><div class="if-screen"><img class="if-shot" alt=""><span aria-hidden="true">▶</span></div></div>`;
 
@@ -703,8 +700,22 @@ function localizeFinder() {
   if (running) demoVideo.play().catch(() => {});
   setChapter();
 }
+function localizeReport() {
+  const video = $("#reportDemo");
+  const suffix = lang === "en" ? "-en" : "";
+  const poster = report + "report-agent-poster" + suffix + ".jpg?v=9";
+  all(".report-shot").forEach((img) => (img.src = poster));
+  const at = video.currentTime;
+  const running = !video.paused;
+  video.ariaLabel = text(["广告周报无声演示，使用匿名样例", "Silent ad report demo using sample data"]);
+  video.poster = poster;
+  video.src = report + "report-agent-demo" + suffix + ".mp4?v=9";
+  if (at > 0) video.currentTime = at;
+  if (running) video.play().catch(() => {});
+}
 function localize() {
   localizeFinder();
+  localizeReport();
 
   document.documentElement.lang = lang;
   all(".dashboard-shot").forEach((el) => (el.src = "dashboard-" + lang + ".jpg"));

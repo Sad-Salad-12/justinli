@@ -262,8 +262,8 @@ html[lang="zh"] .experienceLine > span {transform:translateY(1px);}
 #montage {
   display:block;
   width:100%;
-  aspect-ratio:1.55;
-  object-fit:cover;
+  aspect-ratio:1600 / 1034;
+  object-fit:contain;
   border:none;
   background:#101010;
   border-radius:1.08cqw 1.08cqw 0 0;
@@ -737,6 +737,14 @@ dialog .sales-app {
 .exhibit .t4 .cover {
   background: #dceaff;
 }
+.exhibit .t0 .cover, #reportDemo {
+  background: #f8f8f6;
+}
+#reportDemo {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+.exhibit .report-shot,
 .exhibit .dashboard-shot {
   display: block;
   width: 100%;

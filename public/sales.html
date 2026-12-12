@@ -726,6 +726,28 @@
       const endpoint = location.hostname.endsWith(".modal.run")
         ? location.origin
         : "https://sad-salad-12--feishu-sales-agent-ui.us-east.modal.run";
+      // Gradio serves this read-only route after the model and index load.
+      // Opening the Modal-hosted page itself already starts that same worker.
+      let readyAt = 0;
+      async function warmAssistant() {
+        if (endpoint === location.origin) {
+          readyAt = Date.now();
+          return;
+        }
+        try {
+          const response = await fetch(endpoint + "/gradio_api/info", {
+            cache: "no-store",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            signal: AbortSignal.timeout(120000),
+          });
+          if (response.ok) readyAt = Date.now();
+        } catch {
+          // A failed warm-up must never block typing or sending a real request.
+        }
+      }
+      void warmAssistant();
+
       const tasks = [
         [
           "案例检索与售前方案准备",
@@ -969,7 +991,11 @@
         $("#copy").disabled = true;
         if (!$("#options").hidden) $("#settings").click();
         busy(true);
-        status("正在连接销售助手，首次启动可能需要约一分钟…");
+        status(
+          Date.now() - readyAt < 75000
+            ? "正在检索飞书案例…"
+            : "正在连接销售助手，首次启动可能需要约一分钟…",
+        );
         let answer = "",
           references = "",
           generated = false;
@@ -994,6 +1020,7 @@
             }
           });
           if (!generated) throw Error("empty");
+          readyAt = Date.now();
           renderAnswer(answer);
           last = { input, id, answer };
           $("#feedback").hidden = false;

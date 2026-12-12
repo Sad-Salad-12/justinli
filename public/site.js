@@ -155,7 +155,7 @@ const gallery = (id, n) =>
     ? '<div class="pager"><button data-dir="-1">←</button><span aria-live="polite"></span><button data-dir="1">→</button></div>'
     : "") +
   "</div>";
-const demos = ["", "sales.html", "https://justin.zl5626.chatgpt.site/verba/index.html"];
+const demos = ["", "sales.html?v=10", "https://justin.zl5626.chatgpt.site/verba/index.html"];
 const chapterTimes = [
   [0, "开场", "Intro"],
   [12.48, "解析简历", "Résumé"],
@@ -628,7 +628,7 @@ document.onkeydown = (e) => {
 all(".launch").forEach(
   (el, j) =>
     (el.onclick = () => {
-      const source = j ? "verba/index.html?lang=" + lang : "sales.html";
+      const source = j ? "verba/index.html?lang=" + lang : demos[1];
       const message = tr("正在打开演示…", "Opening demo…");
       open(
         j + 1,
@@ -763,7 +763,7 @@ if (variant === "a" || location.hash) navigate();
 if (study === "h") {
   // Open the actual assistant from the main navigation in one click.
   const shortcut = $("#jump .aiLink");
-  shortcut.href = "sales.html";
+  shortcut.href = demos[1];
   shortcut.onclick = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

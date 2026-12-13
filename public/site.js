@@ -2,7 +2,8 @@ const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const variant = document.body.className;
 const query = new URLSearchParams(location.search);
-let lang = query.get("lang") === "en" ? "en" : "zh";
+let lang = window.portfolioLanguage?.initial ?? (query.get("lang") === "en" ? "en" : "zh");
+let pinnedLanguage = /^(zh|en)$/i.test(query.get("lang"));
 const tr = (zh, en) => '<span lang="zh">' + zh + '</span><span lang="en">' + en + "</span>";
 const text = (pair) => pair[lang === "zh" ? 0 : 1];
 const nameTag = tr("李泽霆", "Justin Li"),
@@ -560,9 +561,11 @@ all('a[href^="#"]').forEach(
     }),
 );
 window.onpopstate = () => {
-  const url = new URL(location);
-  url.searchParams.set("lang", lang);
-  history.replaceState(null, "", url);
+  if (pinnedLanguage) {
+    const url = new URL(location);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+  }
   navigate(true);
 };
 function slide(g, delta = 0) {
@@ -733,6 +736,7 @@ function localize() {
   if (study && /^#p[0-7]$/.test(location.hash))
     document.title = text(projects[+location.hash[2]][0]) + " · " + text(["李泽霆", "Justin Li"]);
   $("#lang").textContent = text(["EN", "中文"]);
+  $("#lang").setAttribute("aria-label", text(["Switch to English", "切换到中文"]));
   $("#phone").textContent = text(["180 1905 2377", "(646) 228-4995"]);
   $("#phone").href = "tel:" + text(["+8618019052377", "+16462284995"]);
   $("#ad").title = text(projects[4][0]);
@@ -751,6 +755,8 @@ $("#lang").onclick = () => {
     .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
   const y = anchor?.getBoundingClientRect().top;
   lang = lang === "zh" ? "en" : "zh";
+  pinnedLanguage = true;
+  window.portfolioLanguage?.remember(lang);
   localize();
   const url = new URL(location);
   url.searchParams.set("lang", lang);

@@ -1,5 +1,6 @@
 (() => {
-  const zh = new URLSearchParams(location.search).get("lang") === "zh";
+  const zh = (window.portfolioLanguage?.initial ?? new URLSearchParams(location.search).get("lang")) === "zh";
+  document.title = zh ? "广告投放分析 · 模拟数据" : "Advertising performance · Sample data";
   window.DemoText = (en, cn) => zh ? cn : en;
   document.documentElement.lang = zh ? "zh-CN" : "en";
   const tr = window.DemoText;

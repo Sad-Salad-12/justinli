@@ -21,7 +21,7 @@ copy.en.errors.service_unavailable=copy.en.unavailable;
 copy.zh.errors.service_unavailable=copy.zh.unavailable;
 Object.assign(copy.en,{heading:'Design a Feishu solution.',sampleMode:'Examples',slidesTab:'Slides',sampleHelp:'',ready:'',sampleContext:'',evidenceTitle:'Sources',more:'Implementation & risks',footer:'Independent demo · Illustrative proposals, subject to review.',reset:'Reset example'});
 Object.assign(copy.zh,{heading:'生成飞书解决方案',sampleMode:'样例',slidesTab:'演示',sampleHelp:'',ready:'',sampleContext:'',evidenceTitle:'参考来源',more:'实施步骤与风险',footer:'独立演示 · 建议仅供参考，使用前请复核。',reset:'恢复样例'});
-let lang = new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en', mode = 'sample', selected = 0, slideIndex = 0, tab = 'slides', busy = false;
+let lang = window.portfolioLanguage?.initial ?? (new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en'), mode = 'sample', selected = 0, slideIndex = 0, tab = 'slides', busy = false;
 let serverStatus = null, result = null, resultBrief = '';
 const t = (key) => copy[lang][key];
 function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; }
@@ -199,7 +199,7 @@ function renderResult(){if(!result)return;
   $('usage').textContent=result.usage?`${t('usage')}: ${result.usage.input_tokens??'—'} + ${result.usage.output_tokens??'—'} ${t('tokens')} · $${result.usage.cost_usd.toFixed(6)} · ${t(result.usage.estimated?'estimated':'actual')}`:'';
 }
 async function refreshStatus(){
-  if(location.protocol==='file:')return;
+  if (location.protocol === 'file:' || document.documentElement.hasAttribute('data-static-demo')) return;
   try{const response=await fetch('/api/demo/status',{signal:AbortSignal.timeout(5000)});if(response.ok)serverStatus=await response.json();else serverStatus=null;}catch{serverStatus=null;}
   updateControls();
 }
@@ -213,7 +213,24 @@ async function generate(){
   }catch(error){const code=error.name==='TimeoutError'?'timeout':error.message;textStatus(t('errorPrefix')+' '+(t('errors')[code]||t('errors').unknown),true);}
   finally{busy=false;await refreshStatus();updateControls();paintScenarios();}
 }
-$('language').addEventListener('click',()=>{const old=lang,wasSample=$('brief').value===window.VERBA_SAMPLES[selected][old].brief;lang=old==='en'?'zh':'en';if(wasSample)$('brief').value=window.VERBA_SAMPLES[selected][lang].brief;if(result.mode==='sample'){result=sampleResult(selected);resultBrief=window.VERBA_SAMPLES[selected][lang].brief;}paintLanguage();textStatus(mode==='live'?liveMessage():t('ready'));if(mode==='sample'&&!wasSample)textStatus(t('edited'));});
+$('language').addEventListener('click', () => {
+  const wasSample = $('brief').value === window.VERBA_SAMPLES[selected][lang].brief;
+  lang = lang === 'en' ? 'zh' : 'en';
+  if (window.self === window.top) {
+    window.portfolioLanguage?.remember(lang);
+    const url = new URL(location);
+    url.searchParams.set('lang', lang);
+    history.replaceState(null, '', url);
+  }
+  if (wasSample) $('brief').value = window.VERBA_SAMPLES[selected][lang].brief;
+  if (result.mode === 'sample') {
+    result = sampleResult(selected);
+    resultBrief = window.VERBA_SAMPLES[selected][lang].brief;
+  }
+  paintLanguage();
+  textStatus(mode === 'live' ? liveMessage() : t('ready'));
+  if (mode === 'sample' && !wasSample) textStatus(t('edited'));
+});
 $('sample-mode').addEventListener('click',()=>setMode('sample'));$('live-mode').addEventListener('click',()=>setMode('live'));
 $('reset-sample').addEventListener('click',()=>selectSample(selected));$('brief').addEventListener('input',()=>{if(mode==='sample')mode='live';textStatus('');updateControls();});
 $('generate').addEventListener('click',generate);
